@@ -25,15 +25,10 @@ import React, { useMemo, useRef, useState, useEffect, useId } from 'react'
  * coral. Coral stays the app's voice (ring, digital, flip — the "instrument"
  * faces); the journey faces borrow the palette their scene actually implies.
  */
+const ACCENT = { from: '#ff6a3d', to: '#ffb18f' }
 const ACCENTS = {
-  digital:  { from: '#ff7e4d', to: '#ffb894' },
-  flip:     { from: '#ff7e4d', to: '#ffb894' },
-  ring:     { from: '#ff7e4d', to: '#ffb894' },
-  analog:   { from: '#ff7e4d', to: '#ffb894' },
-  racecar:  { from: '#ed5f2c', to: '#ffc861' },   // kerb red into flag gold
-  airplane: { from: '#5aa8e6', to: '#ffb894' },   // sky into dawn
-  rocket:   { from: '#9b8fe0', to: '#ff7e4d' },   // violet exhaust into flame
-  hiker:    { from: '#5aa8e6', to: '#8fd6a8' },   // alpine blue into pine
+  digital: ACCENT, flip: ACCENT, ring: ACCENT, analog: ACCENT,
+  racecar: ACCENT, airplane: ACCENT, rocket: ACCENT, hiker: ACCENT,
 }
 
 export default function TimerFace({
@@ -172,11 +167,11 @@ function DigitalFace({ display, stateLabel, ink, inkSoft, overtime, overtimeColo
 
 function digitType(fontSize) {
   return {
-    fontFamily: 'Manrope, sans-serif',
+    fontFamily: 'var(--font-display)',
     fontWeight: 800,
     fontSize,
     lineHeight: 1,
-    letterSpacing: '-0.045em',
+    letterSpacing: '-0.02em',
     fontVariantNumeric: 'tabular-nums',
   }
 }
@@ -501,7 +496,7 @@ function AnalogFace({ display, stateLabel, progress, running, overtime, ink, ink
             with the ticks or gets clipped by the case */}
         {[[50, 27, '60'], [73, 50, '15'], [50, 73, '30'], [27, 50, '45']].map(([x, y, t]) => (
           <text key={t} x={x} y={y} textAnchor="middle" dominantBaseline="central"
-            style={{ fontFamily: 'Manrope, sans-serif', fontWeight: 800, fontSize: 6.4, letterSpacing: '-0.02em' }}
+            style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 6.4, letterSpacing: '-0.02em' }}
             fill={dark ? 'rgba(255,255,255,0.42)' : 'rgba(43,47,68,0.34)'}>
             {t}
           </text>
@@ -546,8 +541,8 @@ function JourneyFace({ kind, display, stateLabel, progress, running, overtime, i
         <defs>
           <AccentGrad id={gradId} accent={accent} horizontal />
           <linearGradient id={`${gradId}-sky`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={accent.from} stopOpacity={dark ? 0.28 : 0.2} />
-            <stop offset="100%" stopColor={accent.to} stopOpacity="0" />
+            <stop offset="0%" stopColor={dark ? '#ffffff' : '#1c1f33'} stopOpacity={dark ? 0.10 : 0.07} />
+            <stop offset="100%" stopColor={dark ? '#ffffff' : '#1c1f33'} stopOpacity="0" />
           </linearGradient>
           <clipPath id={`${gradId}-clip`}>
             <rect x="4" y="0" width="92" height="72" rx="10" />
@@ -584,7 +579,7 @@ function RaceCar({ p, running, dark, gradId, overtime }) {
   const px = cx + rx * Math.cos(ang)
   const py = cy + ry * Math.sin(ang)
   const heading = Math.atan2(ry * Math.cos(ang), -rx * Math.sin(ang)) * (180 / Math.PI)
-  const asphalt = dark ? '#23232f' : '#dfe3ee'
+  const asphalt = dark ? '#262836' : '#d6d9e2'
 
   // The lap is drawn as an explicit path starting at the top and running
   // clockwise, so the travelled stroke follows the same line as the asphalt.
@@ -597,12 +592,12 @@ function RaceCar({ p, running, dark, gradId, overtime }) {
 
   return (
     <>
-      <rect x="0" y="0" width="100" height="72" fill={dark ? 'rgba(255,255,255,0.03)' : `url(#${gradId}-sky)`} />
-      <ellipse cx={cx} cy={cy} rx={rx - 5} ry={ry - 5} fill={dark ? 'rgba(143,214,168,0.07)' : 'rgba(143,214,168,0.22)'} />
+      <rect x="0" y="0" width="100" height="72" fill={`url(#${gradId}-sky)`} />
+      <ellipse cx={cx} cy={cy} rx={rx - 5} ry={ry - 5} fill={dark ? 'rgba(255,255,255,0.03)' : 'rgba(28,31,51,0.04)'} />
       {/* asphalt */}
       <path d={lap} fill="none" stroke={asphalt} strokeWidth="8" />
       {/* inner kerb */}
-      <path d={lap} fill="none" stroke="#ed5f2c" strokeWidth="1.2" strokeDasharray="3 3" opacity="0.4" />
+      <path d={lap} fill="none" stroke="#ff6a3d" strokeWidth="1.2" strokeDasharray="3 3" opacity="0.5" />
       {/* racing line travelled */}
       {p > 0.004 && (
         <path
@@ -650,7 +645,7 @@ function Airplane({ p, running, dark, gradId, accent }) {
       <rect x="4" y="0" width="92" height="72" rx="10" fill={`url(#${gradId}-sky)`} />
       {/* clouds — soft, low contrast, never competing with the plane */}
       {[[22, 30, 1], [72, 24, 0.8], [58, 44, 0.6]].map(([cxp, cyp, s], i) => (
-        <g key={i} className={running ? 'xf-drift' : ''} opacity={dark ? 0.13 : 0.16} fill={dark ? '#fff' : '#5aa8e6'}
+        <g key={i} className={running ? 'xf-drift' : ''} opacity={dark ? 0.12 : 0.10} fill={dark ? '#fff' : '#1c1f33'}
           style={{ animationDelay: `${-i * 2.3}s` }}>
           <ellipse cx={cxp} cy={cyp} rx={6 * s} ry={2.2 * s} />
           <ellipse cx={cxp - 3 * s} cy={cyp + 0.6 * s} rx={4 * s} ry={1.8 * s} />
@@ -749,17 +744,17 @@ function Hiker({ p, running, dark, gradId, accent }) {
       {/* sky */}
       <rect x="0" y="0" width="100" height="72" fill={`url(#${gradId}-sky)`} />
       {/* low sun — halo first so it sits in the air rather than on top of it */}
-      <circle cx="20" cy="15" r="10" fill={dark ? 'rgba(255,255,255,0.05)' : 'rgba(255,184,148,0.25)'} />
-      <circle cx="20" cy="15" r="5" fill={dark ? 'rgba(255,255,255,0.34)' : 'rgba(255,184,148,0.85)'} />
+      <circle cx="20" cy="15" r="10" fill={dark ? 'rgba(255,255,255,0.05)' : 'rgba(255,106,61,0.12)'} />
+      <circle cx="20" cy="15" r="5" fill={dark ? 'rgba(255,255,255,0.34)' : '#ff6a3d'} />
 
       {/* Ridges recede by getting LIGHTER with distance — the near ridge has to
           be the darkest mass or the depth reads backwards. */}
       <path d="M 0 72 L 18 44 L 32 56 L 52 30 L 68 48 L 84 26 L 100 72 Z"
-        fill={dark ? 'rgba(169,212,245,0.07)' : 'rgba(90,168,230,0.13)'} />
+        fill={dark ? 'rgba(255,255,255,0.05)' : 'rgba(28,31,51,0.06)'} />
       <path d="M 0 72 L 24 50 L 40 60 L 60 34 L 78 52 L 100 72 Z"
-        fill={dark ? 'rgba(169,212,245,0.13)' : 'rgba(90,168,230,0.26)'} />
+        fill={dark ? 'rgba(255,255,255,0.10)' : 'rgba(28,31,51,0.12)'} />
       <path d="M 2 74 L 28 50 L 44 60 L 58 38 L 74 44 L 82 12 L 96 74 Z"
-        fill={dark ? 'rgba(122,140,175,0.42)' : 'rgba(58,84,124,0.42)'} />
+        fill={dark ? 'rgba(255,255,255,0.26)' : 'rgba(28,31,51,0.34)'} />
       {/* snow cap, following the summit's own facets */}
       <path d="M 82 12 L 86.5 30 L 82.5 26.5 L 79 29.5 L 77 25 Z"
         fill={dark ? 'rgba(255,255,255,0.72)' : 'rgba(255,255,255,0.92)'} />

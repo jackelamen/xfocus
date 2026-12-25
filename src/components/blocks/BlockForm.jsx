@@ -58,7 +58,7 @@ export default function BlockForm({ user, initial, onClose }) {
     if (!title.trim()) { toast.error('Add a title'); return }
     if (startTime >= endTime) { toast.error('End time must be after start time'); return }
     if (timeToMinutes(startTime) < HOUR_START * 60 || timeToMinutes(endTime) > HOUR_END * 60) {
-      toast('Outside the visible timeline — it will save, but you won\'t see it')
+      toast('Saved, but it falls outside the visible timeline')
     }
     setSaving(true)
     const payload = {
@@ -98,7 +98,7 @@ export default function BlockForm({ user, initial, onClose }) {
       <div className="w-full max-w-sm rounded-[24px] overflow-hidden" style={{ background: 'var(--surface)', boxShadow: '0 30px 70px rgba(70,90,140,0.35)' }}>
         {/* Header */}
         <div className="px-5 py-4 flex items-center justify-between" style={{ background: color + '22' }}>
-          <h3 className="font-extrabold" style={{ fontFamily: 'Manrope, sans-serif', color: 'var(--ink)' }}>
+          <h3 className="font-extrabold" style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}>
             {editing ? 'Edit Block' : 'New Block'}
           </h3>
           <button onClick={onClose} className="w-7 h-7 rounded-full flex items-center justify-center transition-colors" style={{ color: 'var(--ink-3)' }}>
@@ -116,7 +116,7 @@ export default function BlockForm({ user, initial, onClose }) {
               value={title}
               onChange={e => setTitle(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') handleSave() }}
-              placeholder="e.g. Deep work — feature spec"
+              placeholder="e.g. Deep work: feature spec"
               className="w-full rounded-xl px-4 py-2.5 text-sm font-medium outline-none"
               style={field}
             />

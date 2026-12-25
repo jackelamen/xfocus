@@ -12,7 +12,7 @@ function StoryStat({ icon, value, label, accent }) {
   return (
     <div className="rounded-2xl px-4 py-3.5 flex flex-col gap-1" style={{ background: 'var(--surface)', boxShadow: 'var(--shadow-sm)' }}>
       <span className="material-symbols-rounded" style={{ fontSize: 18, color: accent || 'var(--coral-deep)' }}>{icon}</span>
-      <p className="text-lg font-extrabold leading-none mt-1" style={{ fontFamily: 'Manrope, sans-serif', color: 'var(--ink)' }}>{value}</p>
+      <p className="text-lg font-extrabold leading-none mt-1" style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}>{value}</p>
       <p className="text-[10px] leading-tight" style={{ color: 'var(--ink-3)' }}>{label}</p>
     </div>
   )
@@ -123,8 +123,7 @@ export default function HistoryPage({ user }) {
 
         {/* Header */}
         <div className="mb-6">
-          <h1 className="text-2xl font-extrabold" style={{ fontFamily: 'Manrope, sans-serif', color: 'var(--ink)' }}>History</h1>
-          <p className="text-sm mt-0.5" style={{ color: 'var(--ink-3)' }}>Your deep work record</p>
+          <h1 className="text-2xl font-extrabold" style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}>History</h1>
         </div>
 
         {/* Level banner + week stat — side by side on desktop */}
@@ -133,14 +132,14 @@ export default function HistoryPage({ user }) {
             className="lg:col-span-2 rounded-3xl px-5 py-4 flex items-center gap-4"
             style={{ background: 'var(--surface)', boxShadow: 'var(--shadow)' }}
           >
-            <div className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: 'linear-gradient(150deg, var(--coral), var(--peach))' }}>
+            <div className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0" style={{ background: 'var(--ink)' }}>
               <span className="material-symbols-rounded text-white" style={{ fontSize: 24 }}>workspace_premium</span>
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-base font-extrabold" style={{ fontFamily: 'Manrope, sans-serif', color: 'var(--ink)' }}>{story.lvl.title}</p>
+              <p className="text-base font-extrabold" style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}>{story.lvl.title}</p>
               <p className="text-[11px]" style={{ color: 'var(--ink-3)' }}>Level {story.lvl.level} · {story.xp.toLocaleString()} XP</p>
               <div className="h-1.5 rounded-full overflow-hidden mt-1.5" style={{ background: 'var(--canvas)' }}>
-                <div className="h-full rounded-full" style={{ width: `${Math.round(story.lvl.progress * 100)}%`, background: 'linear-gradient(90deg, var(--lav-deep), var(--sky-deep))' }} />
+                <div className="h-full rounded-full" style={{ width: `${Math.round(story.lvl.progress * 100)}%`, background: 'var(--coral)' }} />
               </div>
             </div>
             {!story.lvl.isMax && (
@@ -151,9 +150,9 @@ export default function HistoryPage({ user }) {
             )}
           </div>
 
-          <div className="rounded-3xl px-5 py-4 flex items-center gap-4" style={{ background: 'linear-gradient(135deg, rgba(255,201,168,0.4), rgba(255,155,115,0.22))' }}>
+          <div className="rounded-3xl px-5 py-4 flex items-center gap-4" style={{ background: 'var(--surface)', border: '1px solid var(--line)' }}>
             <div>
-              <p className="text-3xl font-extrabold" style={{ fontFamily: 'Manrope, sans-serif', color: 'var(--coral-deep)' }}>{formatMinutes(weekMins)}</p>
+              <p className="text-3xl font-extrabold" style={{ fontFamily: 'var(--font-display)', color: 'var(--coral-deep)' }}>{formatMinutes(weekMins)}</p>
               <p className="text-xs mt-0.5" style={{ color: 'var(--ink-2)' }}>this week</p>
             </div>
             <div className="flex-1" />
@@ -168,10 +167,10 @@ export default function HistoryPage({ user }) {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
           <StoryStat icon="hourglass_top" value={`${story.life.yearHours}h`} label={`deep work in ${new Date().getFullYear()}`} />
           <StoryStat icon="bolt" value={story.longest || '0'} label="longest streak (days)" accent="var(--lav-deep)" />
-          <StoryStat icon="wb_twilight" value={story.best ? story.best.label : '—'} label="your peak focus window" accent="var(--sky-deep)" />
+          <StoryStat icon="wb_twilight" value={story.best ? story.best.label : 'No data yet'} label="your peak focus window" accent="var(--sky-deep)" />
           <StoryStat
             icon={story.trend && story.trend.delta >= 0 ? 'trending_up' : 'trending_down'}
-            value={story.trend ? story.trend.recent.toFixed(1) : '—'}
+            value={story.trend ? story.trend.recent.toFixed(1) : 'No data yet'}
             label={story.trend ? `flow quality (${story.trend.delta >= 0 ? '+' : ''}${story.trend.delta} trend)` : 'flow quality'}
             accent={story.trend && story.trend.delta >= 0 ? 'var(--sky-deep)' : 'var(--coral-deep)'}
           />
@@ -222,7 +221,7 @@ export default function HistoryPage({ user }) {
             ) : sessions.length === 0 ? (
               <div className="text-center py-16 rounded-3xl" style={{ background: 'var(--surface)', boxShadow: 'var(--shadow-sm)' }}>
                 <span className="material-symbols-rounded text-5xl block mb-3" style={{ color: 'var(--ink-4)' }}>timer</span>
-                <p className="text-sm" style={{ color: 'var(--ink-3)' }}>No sessions yet. Start your first focus block!</p>
+                <p className="text-sm" style={{ color: 'var(--ink-3)' }}>No sessions yet.</p>
               </div>
             ) : (
               <div className="space-y-2">

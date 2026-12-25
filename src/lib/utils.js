@@ -106,6 +106,16 @@ function getAudioCtx() {
   return _audioCtx
 }
 
+// System notification for when the tab is in the background. Permission is
+// asked once, from the Start click (see timerStore.start).
+export function notifyTimer(title, body) {
+  try {
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return
+    if (document.visibilityState === 'visible') return
+    new Notification(title, { body, tag: 'xfocus-timer', icon: '/icons/icon-192.png' })
+  } catch (_) { /* notifications unavailable */ }
+}
+
 export function playChime(type = 'complete') {
   try {
     const ctx = getAudioCtx()

@@ -7,7 +7,7 @@ import { dueBucket, dueLabel, formatMinutes } from '../../lib/utils.js'
 const PRIORITY_STYLE = {
   urgent: { bg: 'rgba(255,155,115,0.16)', fg: 'var(--coral-deep)', label: 'Urgent' },
   high:   { bg: 'rgba(255,155,115,0.12)', fg: 'var(--coral-deep)', label: 'High' },
-  low:    { bg: 'rgba(155,143,224,0.14)', fg: 'var(--lav-deep)',   label: 'Low' },
+  low:    { bg: 'rgba(85,91,114,0.10)', fg: 'var(--lav-deep)',   label: 'Low' },
 }
 
 /**
@@ -192,7 +192,7 @@ export default function BlockTasks({ userId, value, onChange }) {
                     {live?.tags?.length > 0 && (
                       <div className="flex flex-wrap gap-1 pt-1">
                         {live.tags.map(tag => (
-                          <span key={tag} className="text-[9px] font-bold px-1.5 py-0.5 rounded" style={{ background: 'rgba(155,143,224,0.14)', color: 'var(--lav-deep)' }}>
+                          <span key={tag} className="text-[9px] font-bold px-1.5 py-0.5 rounded" style={{ background: 'rgba(85,91,114,0.10)', color: 'var(--lav-deep)' }}>
                             #{tag}
                           </span>
                         ))}

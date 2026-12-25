@@ -106,6 +106,8 @@ export const useTimerStore = create((set, get) => ({
     const { running, intervalId } = get()
     if (running) return
     if (intervalId) clearInterval(intervalId)
+    // Ask once, from a user gesture, so completion can reach a background tab.
+    try { if (typeof Notification !== 'undefined' && Notification.permission === 'default') Notification.requestPermission() } catch (_) { /* ignore */ }
     const startedAt = get().sessionStartedAt || new Date().toISOString()
     const baseElapsed = get().elapsedSecs
     const segmentStart = Date.now()
@@ -117,13 +119,16 @@ export const useTimerStore = create((set, get) => ({
 
       // 5-minute warning (countdown modes)
       if (mode !== 'flow' && !warningFired && plannedSecs > 5 * 60 && next >= plannedSecs - 5 * 60 && next < plannedSecs) {
-        import('../lib/utils.js').then(m => m.playChime('warning'))
+        import('../lib/utils.js').then(m => { m.playChime('warning'); m.notifyTimer('5 minutes left', 'Wrap up the thought you are on.') })
         set({ warningFired: true })
       }
 
       // Reached planned end (countdown modes)
       if (mode !== 'flow' && !overtime && next >= plannedSecs) {
-        import('../lib/utils.js').then(m => m.playChime('complete'))
+        import('../lib/utils.js').then(m => {
+          m.playChime('complete')
+          m.notifyTimer('Time is up', strict ? 'Session saved. Log how it went.' : 'Keep going or stop when you are ready.')
+        })
         if (strict) {
           clearInterval(id)
           set({ running: false, intervalId: null, elapsedSecs: plannedSecs })

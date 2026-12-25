@@ -1,23 +1,48 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useTimerStore } from '../../store/timerStore.js'
-import { formatTime } from '../../lib/utils.js'
+import { deriveTimerView } from '../../lib/timerView.js'
 import TaskSelector from './TaskSelector.jsx'
 import TimerFace from './TimerFace.jsx'
 import { TIMER_STYLES, STYLE_STORAGE_KEY } from '../../lib/timerStyles.js'
 import TimerStyleGrid from './TimerStyleGrid.jsx'
 
 const MODES = [
-  { id: 'pomodoro', label: 'Pomodoro' },
-  { id: 'flow', label: 'Flow' },
-  { id: 'custom', label: 'Custom' },
+  { id: 'pomodoro', label: 'Pomodoro', hint: '25 min' },
+  { id: 'flow', label: 'Flow', hint: 'no limit' },
+  { id: 'custom', label: 'Custom', hint: 'you set it' },
 ]
+const PRESETS = [15, 30, 45, 60, 90]
 
-export default function FocusTimer({ onComplete, user }) {
+const primaryBtn = {
+  background: 'var(--coral)', color: '#fff', boxShadow: 'var(--shadow-coral)',
+  fontFamily: 'var(--font-display)',
+}
+const quietBtn = {
+  background: 'var(--surface)', color: 'var(--ink)', border: '1px solid var(--line-2)', fontFamily: 'var(--font-display)',
+}
+const inkBtn = {
+  background: 'var(--ink)', color: '#fff', fontFamily: 'var(--font-display)',
+}
+
+// Phones get a smaller face so Start stays within reach of the first screen.
+function useFaceSize() {
+  const pick = () => (typeof window !== 'undefined' && window.innerWidth < 640 ? 232 : 288)
+  const [size, setSize] = useState(pick)
+  useEffect(() => {
+    const onResize = () => setSize(pick())
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+  return size
+}
+
+export default function FocusTimer({ onComplete, onFocusMode, user }) {
   const {
     mode, strict, plannedMins, elapsedSecs, running, overtime,
     start, pause, stop, reset, extend, setMode, setDuration, setStrict,
   } = useTimerStore()
 
+  const faceSize = useFaceSize()
   const [tStyle, setTStyle] = useState('ring')
   useEffect(() => {
     try {
@@ -30,199 +55,205 @@ export default function FocusTimer({ onComplete, user }) {
     try { localStorage.setItem(STYLE_STORAGE_KEY, id) } catch { /* ignore */ }
   }
 
-  // Settings popover (holds the timer-style switcher)
-  const [settingsOpen, setSettingsOpen] = useState(false)
-  const settingsRef = useRef(null)
+  const [styleOpen, setStyleOpen] = useState(false)
+  const styleRef = useRef(null)
   useEffect(() => {
-    if (!settingsOpen) return
-    const onDown = (e) => { if (settingsRef.current && !settingsRef.current.contains(e.target)) setSettingsOpen(false) }
-    const onKey = (e) => { if (e.key === 'Escape') setSettingsOpen(false) }
+    if (!styleOpen) return
+    const onDown = (e) => { if (styleRef.current && !styleRef.current.contains(e.target)) setStyleOpen(false) }
+    const onKey = (e) => { if (e.key === 'Escape') setStyleOpen(false) }
     document.addEventListener('pointerdown', onDown)
     document.addEventListener('keydown', onKey)
     return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey) }
-  }, [settingsOpen])
+  }, [styleOpen])
 
-  const activeStyleLabel = TIMER_STYLES.find(t => t.id === tStyle)?.label || 'Timer style'
-
-  const plannedSecs = mode === 'flow' ? 0 : plannedMins * 60
-  const remaining = Math.max(0, plannedSecs - elapsedSecs)
-  const overtimeSecs = Math.max(0, elapsedSecs - plannedSecs)
-  const progress = mode === 'flow' ? 0 : plannedSecs > 0 ? Math.min(1, elapsedSecs / plannedSecs) : 0
-  const idle = !running && elapsedSecs === 0
-
-  const display = mode === 'flow'
-    ? formatTime(elapsedSecs)
-    : overtime
-      ? `+${formatTime(overtimeSecs)}`
-      : formatTime(remaining)
-
-  const stateLabel = idle
-    ? (mode === 'flow' ? 'open-ended' : mode === 'custom' ? 'custom timer' : 'ready')
-    : !running
-      ? 'paused'
-      : overtime
-        ? 'still going'
-        : mode === 'flow'
-          ? 'flowing'
-          : 'in flow'
+  const activeStyleLabel = TIMER_STYLES.find(t => t.id === tStyle)?.label || 'Ring'
+  const { display, progress, idle, stateLabel } = deriveTimerView({ mode, plannedMins, elapsedSecs, running, overtime })
+  const started = !idle
+  const countdown = mode !== 'flow'
 
   return (
     <div className="flex flex-col items-center gap-6 w-full">
-      {/* Mode tabs + strict/soft */}
-      <div className="w-full flex items-center justify-between gap-2">
-        <div className="flex rounded-[13px] p-1" style={{ background: 'var(--canvas)' }}>
-          {MODES.map(m => (
+      {/* Mode: fixed once a session has started */}
+      <div role="tablist" aria-label="Timer mode" className="flex rounded-[14px] p-1 self-stretch" style={{ background: 'var(--canvas)' }}>
+        {MODES.map(m => {
+          const on = mode === m.id
+          return (
             <button
               key={m.id}
+              role="tab"
+              aria-selected={on}
               onClick={() => setMode(m.id)}
-              disabled={running || elapsedSecs > 0}
-              className="px-3.5 py-[7px] rounded-[10px] text-xs font-bold transition-all disabled:opacity-50"
-              style={
-                mode === m.id
-                  ? { background: 'var(--surface)', color: 'var(--coral-deep)', boxShadow: 'var(--shadow-sm)' }
-                  : { color: 'var(--ink-3)' }
-              }
+              disabled={started}
+              title={m.hint}
+              className="flex-1 py-2 rounded-[10px] text-[13px] font-semibold transition-colors disabled:cursor-default"
+              style={on
+                ? { background: 'var(--surface)', color: 'var(--ink)', boxShadow: 'var(--shadow-sm)' }
+                : { color: started ? 'var(--ink-4)' : 'var(--ink-3)' }}
             >
               {m.label}
             </button>
-          ))}
-        </div>
-        <button
-          onClick={() => setStrict(!strict)}
-          disabled={running}
-          className="flex items-center gap-1.5 text-xs font-semibold disabled:opacity-50"
-          style={{ color: strict ? 'var(--coral-deep)' : 'var(--ink-3)' }}
-          title={strict ? 'Strict: hard stop at time' : 'Soft: chime and keep going'}
-        >
-          <span className="material-symbols-rounded" style={{ fontSize: 16 }}>
-            {strict ? 'bolt' : 'coffee'}
-          </span>
-          <span className="hidden sm:inline">{strict ? 'Strict stop' : 'Soft suggestion'}</span>
-        </button>
+          )
+        })}
       </div>
 
-      {/* Task selector */}
       {user && <TaskSelector user={user} disabled={!idle} />}
 
-      {/* Timer visual */}
-      <TimerFace
-        style={tStyle}
-        display={display}
-        progress={progress}
-        running={running}
-        overtime={overtime}
-        stateLabel={stateLabel}
-        theme="light"
-        size={230}
-      />
-
-      {/* Timer style — tucked behind a compact button; the panel shows all
-          styles in a wrapped grid (no horizontal scrolling). */}
-      <div className="relative" ref={settingsRef}>
-        <button
-          onClick={() => setSettingsOpen(o => !o)}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all"
-          style={{ background: 'var(--canvas)', color: 'var(--ink-3)' }}
-          title="Timer settings"
-          aria-expanded={settingsOpen}
-        >
-          <span className="material-symbols-rounded" style={{ fontSize: 16 }}>tune</span>
-          <span>{activeStyleLabel}</span>
-          <span className="material-symbols-rounded" style={{ fontSize: 16 }}>{settingsOpen ? 'expand_less' : 'expand_more'}</span>
-        </button>
-
-        {settingsOpen && (
-          <div
-            className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 z-30 p-3 rounded-2xl"
-            style={{ width: 'min(340px, 86vw)', background: 'var(--surface)', boxShadow: 'var(--shadow)', border: '1px solid var(--line)' }}
-          >
-            <p className="text-[11px] font-extrabold uppercase tracking-wider mb-2 px-1" style={{ color: 'var(--ink-3)' }}>Timer style</p>
-            <TimerStyleGrid value={tStyle} onChange={(id) => { pickStyle(id); setSettingsOpen(false) }} theme="light" />
-          </div>
-        )}
+      {/* The hook: the clock is the biggest thing on the screen */}
+      <div aria-live="off" role="timer" aria-label={`${display} ${stateLabel}`}>
+        <TimerFace
+          style={tStyle}
+          display={display}
+          progress={progress}
+          running={running}
+          overtime={overtime}
+          stateLabel={stateLabel}
+          theme="light"
+          size={faceSize}
+        />
       </div>
 
-      {/* Overtime hint */}
-      {overtime && (
-        <div className="text-xs px-3 py-1.5 rounded-xl" style={{ background: 'rgba(255,126,77,0.12)', color: 'var(--coral-deep)' }}>
-          Planned time's up — keep going or stop when ready.
+      {/* Length: presets plus a field, only where a length exists to choose */}
+      {mode === 'custom' && idle && (
+        <div className="flex items-center gap-1.5 flex-wrap justify-center">
+          {PRESETS.map(m => (
+            <button
+              key={m}
+              onClick={() => setDuration(m)}
+              className="h-9 px-3 rounded-[11px] text-[13px] font-semibold tabular-nums transition-colors"
+              style={plannedMins === m
+                ? { background: 'var(--ink)', color: '#fff' }
+                : { background: 'var(--canvas)', color: 'var(--ink-2)' }}
+            >
+              {m}
+            </button>
+          ))}
+          <label className="h-9 flex items-center gap-1.5 pl-3 pr-2.5 rounded-[11px] text-[13px]" style={{ background: 'var(--canvas)', color: 'var(--ink-3)' }}>
+            <input
+              type="number" min={1} max={240} aria-label="Minutes"
+              value={plannedMins}
+              onChange={e => setDuration(Math.max(1, Math.min(240, Number(e.target.value) || 1)))}
+              className="w-9 bg-transparent text-right outline-none font-semibold tabular-nums"
+              style={{ color: 'var(--ink)' }}
+            />
+            min
+          </label>
         </div>
       )}
 
-      {/* Minutes input (countdown modes, idle) */}
-      {mode !== 'flow' && idle && (
-        <label className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm" style={{ background: 'var(--canvas)', color: 'var(--ink-2)' }}>
-          <span className="material-symbols-rounded" style={{ fontSize: 17, color: 'var(--ink-3)' }}>alarm</span>
-          <input
-            type="number" min={1} max={240}
-            value={plannedMins}
-            onChange={e => setDuration(Math.max(1, Math.min(240, Number(e.target.value) || 1)))}
-            className="w-12 bg-transparent text-right outline-none font-bold"
-            style={{ color: 'var(--ink)' }}
-          />
-          min
-        </label>
+      {overtime && (
+        <p className="text-[13px] px-3 py-1.5 rounded-xl text-center" style={{ background: 'rgba(255,106,61,0.10)', color: 'var(--coral-deep)' }}>
+          Planned time is up. Keep going or finish when you're ready.
+        </p>
       )}
 
-      {/* Controls */}
-      <div className="flex items-center gap-3">
+      {/* Controls: one obvious next action */}
+      <div className="flex items-center gap-2.5 w-full max-w-[320px]">
         {idle ? (
-          <button
-            onClick={() => start(onComplete)}
-            className="flex items-center gap-2 px-11 py-[15px] rounded-[18px] font-extrabold text-[15px] text-white transition-all active:scale-95"
-            style={{ background: 'linear-gradient(150deg, var(--coral), var(--coral-deep))', boxShadow: 'var(--shadow-coral)' }}
-          >
-            <span className="material-symbols-rounded" style={{ fontSize: 21 }}>play_arrow</span>
-            Start
-          </button>
+          <>
+            <button
+              onClick={() => start(onComplete)}
+              className="flex-1 h-[54px] rounded-[17px] text-[16px] font-bold flex items-center justify-center gap-2 transition-transform active:scale-[0.98]"
+              style={primaryBtn}
+            >
+              <span className="material-symbols-rounded" style={{ fontSize: 22 }}>play_arrow</span>
+              Start
+            </button>
+          </>
         ) : (
           <>
             <button
               onClick={() => (running ? pause() : start(onComplete))}
-              className="flex items-center gap-2 px-7 py-[15px] rounded-[18px] font-extrabold text-[15px] transition-all active:scale-95"
-              style={{ background: 'var(--canvas)', color: 'var(--ink-2)' }}
+              className="flex-1 h-[54px] rounded-[17px] text-[16px] font-bold flex items-center justify-center gap-2 transition-transform active:scale-[0.98]"
+              style={running ? quietBtn : primaryBtn}
             >
-              <span className="material-symbols-rounded" style={{ fontSize: 20 }}>{running ? 'pause' : 'play_arrow'}</span>
+              <span className="material-symbols-rounded" style={{ fontSize: 22 }}>{running ? 'pause' : 'play_arrow'}</span>
               {running ? 'Pause' : 'Resume'}
             </button>
             <button
               onClick={() => stop(onComplete)}
-              className="flex items-center gap-2 px-7 py-[15px] rounded-[18px] font-extrabold text-[15px] text-white transition-all active:scale-95"
-              style={{ background: 'linear-gradient(150deg, var(--coral), var(--coral-deep))', boxShadow: 'var(--shadow-coral)' }}
+              className="flex-1 h-[54px] rounded-[17px] text-[16px] font-bold flex items-center justify-center gap-2 transition-transform active:scale-[0.98]"
+              style={inkBtn}
             >
-              <span className="material-symbols-rounded" style={{ fontSize: 20 }}>stop</span>
-              Stop
+              <span className="material-symbols-rounded" style={{ fontSize: 20 }}>check</span>
+              Finish
             </button>
           </>
         )}
-
-        {idle && (
-          <button
-            onClick={reset}
-            className="w-11 h-11 rounded-[14px] flex items-center justify-center transition-all"
-            style={{ background: 'var(--canvas)', color: 'var(--ink-3)' }}
-            title="Reset"
-          >
-            <span className="material-symbols-rounded" style={{ fontSize: 19 }}>restart_alt</span>
-          </button>
-        )}
       </div>
 
-      {/* Extend (countdown, running) */}
-      {running && mode !== 'flow' && (
-        <div className="flex gap-2">
+      {!idle && !running && (
+        <button
+          onClick={() => { if (window.confirm('Discard this session without saving it?')) reset() }}
+          className="-mt-2 text-[12px] font-medium underline underline-offset-2"
+          style={{ color: 'var(--ink-3)' }}
+        >
+          Discard session
+        </button>
+      )}
+
+      {running && countdown && (
+        <div className="flex items-center gap-1.5 -mt-2">
+          <span className="text-[12px] mr-1" style={{ color: 'var(--ink-3)' }}>Add time</span>
           {[5, 10, 15].map(m => (
             <button
               key={m}
               onClick={() => extend(m)}
-              className="text-xs font-bold px-3 py-1.5 rounded-xl transition-all"
-              style={{ background: 'rgba(255,126,77,0.12)', color: 'var(--coral-deep)' }}
+              className="h-8 px-2.5 rounded-[10px] text-[13px] font-semibold tabular-nums"
+              style={{ background: 'var(--canvas)', color: 'var(--ink-2)' }}
             >
-              +{m}m
+              +{m}
             </button>
           ))}
         </div>
       )}
+
+      {/* Quiet settings row */}
+      <div className="flex items-center justify-center gap-1 flex-wrap text-[12px] font-medium" style={{ color: 'var(--ink-3)' }}>
+        <div className="relative" ref={styleRef}>
+          <button
+            onClick={() => setStyleOpen(o => !o)}
+            className="h-8 px-2.5 rounded-[10px] flex items-center gap-1.5 hover:bg-[var(--canvas)]"
+            aria-expanded={styleOpen}
+            aria-haspopup="dialog"
+          >
+            <span className="material-symbols-rounded" style={{ fontSize: 16 }}>palette</span>
+            {activeStyleLabel}
+          </button>
+          {styleOpen && (
+            <div
+              role="dialog" aria-label="Timer style"
+              className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 z-30 p-3 rounded-2xl"
+              style={{ width: 'min(340px, 86vw)', background: 'var(--surface)', boxShadow: 'var(--shadow)', border: '1px solid var(--line)' }}
+            >
+              <p className="text-[11px] font-bold uppercase tracking-wider mb-2 px-1" style={{ color: 'var(--ink-3)' }}>Timer style</p>
+              <TimerStyleGrid value={tStyle} onChange={(id) => { pickStyle(id); setStyleOpen(false) }} theme="light" />
+            </div>
+          )}
+        </div>
+
+        {countdown && (
+          <button
+            onClick={() => setStrict(!strict)}
+            disabled={running}
+            className="h-8 px-2.5 rounded-[10px] flex items-center gap-1.5 hover:bg-[var(--canvas)] disabled:opacity-50 disabled:hover:bg-transparent"
+            title={strict ? 'The session ends and saves when the time runs out' : 'A chime plays and the clock keeps counting'}
+          >
+            <span className="material-symbols-rounded" style={{ fontSize: 16 }}>{strict ? 'stop_circle' : 'all_inclusive'}</span>
+            At zero: {strict ? 'stop' : 'keep going'}
+          </button>
+        )}
+
+        {onFocusMode && (
+          <button
+            onClick={onFocusMode}
+            className="h-8 px-2.5 rounded-[10px] flex items-center gap-1.5 hover:bg-[var(--canvas)]"
+          >
+            <span className="material-symbols-rounded" style={{ fontSize: 16 }}>open_in_full</span>
+            Focus mode
+            <kbd className="hidden md:inline text-[10px] px-1.5 py-px rounded" style={{ background: 'var(--canvas)', border: '1px solid var(--line-2)', fontFamily: 'inherit' }}>F</kbd>
+          </button>
+        )}
+      </div>
     </div>
   )
 }

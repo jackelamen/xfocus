@@ -58,7 +58,7 @@ function DraggableTask({ task }) {
       {task.priority && task.priority !== 'none' && (
         <span title={`${task.priority[0].toUpperCase()}${task.priority.slice(1)} priority`} aria-label={`${task.priority} priority`}
           className="text-[10px] font-extrabold px-1.5 py-0.5 rounded flex-shrink-0 cursor-help" style={{
-          background: isUrgent ? 'rgba(255,155,115,0.16)' : 'rgba(155,143,224,0.14)',
+          background: isUrgent ? 'rgba(255,155,115,0.16)' : 'rgba(85,91,114,0.10)',
           color: isUrgent ? 'var(--coral-deep)' : 'var(--lav-deep)',
         }}>
           {task.priority[0].toUpperCase()}
@@ -157,7 +157,7 @@ export default function PulseTaskPanel({ userId, onClose }) {
                 onClick={() => toggleFilter(f.id)}
                 className="px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all"
                 style={on
-                  ? { background: 'linear-gradient(150deg, var(--coral), var(--peach))', color: '#fff' }
+                  ? { background: 'var(--ink)', color: '#fff' }
                   : { background: 'var(--surface)', color: 'var(--ink-3)', border: '1px solid var(--line-2)' }}
                 aria-pressed={on}
               >
@@ -177,7 +177,7 @@ export default function PulseTaskPanel({ userId, onClose }) {
           )}
         </div>
         {error && (
-          <p className="text-[10px] mt-2" style={{ color: 'var(--ink-3)' }}>Pulse tasks unavailable. Check your connection or login.</p>
+          <p className="text-[10px] mt-2" style={{ color: 'var(--ink-3)' }}>Can't reach Pulse. Check your connection or sign in again.</p>
         )}
       </div>
 

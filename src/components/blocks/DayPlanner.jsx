@@ -153,7 +153,7 @@ export default function DayPlanner({ user, date, blocks, onClose }) {
         {/* Header */}
         <div className="px-5 py-4 flex items-center justify-between flex-shrink-0" style={{ background: 'rgba(255,155,115,0.14)' }}>
           <div>
-            <h3 className="font-extrabold" style={{ fontFamily: 'Manrope, sans-serif', color: 'var(--ink)' }}>Plan my day</h3>
+            <h3 className="font-extrabold" style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}>Plan my day</h3>
             <p className="text-[11px] mt-0.5" style={{ color: 'var(--ink-3)' }}>
               {date === todayStr() ? 'Today' : monthDayShort(date)} · fills the gaps around what's already booked
             </p>
@@ -262,7 +262,7 @@ export default function DayPlanner({ user, date, blocks, onClose }) {
             onClick={apply}
             disabled={saving || kept.length === 0}
             className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white flex items-center justify-center gap-2 transition-all disabled:opacity-40"
-            style={{ background: 'linear-gradient(150deg, var(--coral), var(--coral-deep))' }}
+            style={{ background: 'var(--coral)' }}
           >
             {saving
               ? <div className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />

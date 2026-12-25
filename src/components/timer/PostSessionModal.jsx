@@ -83,28 +83,25 @@ export default function PostSessionModal({ user, sessionMeta, onClose }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(43,47,68,0.45)', backdropFilter: 'blur(4px)' }}>
-      <div className="w-full max-w-md rounded-[26px] overflow-hidden" style={{ background: 'var(--surface)', boxShadow: '0 30px 70px rgba(70,90,140,0.35)' }}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(28,31,51,0.45)' }}>
+      <div className="w-full max-w-md rounded-[26px] overflow-hidden" style={{ background: 'var(--surface)', boxShadow: '0 30px 70px rgba(28,31,51,0.30)' }}>
 
         {/* Header */}
-        <div className="px-6 py-5" style={{ background: 'linear-gradient(135deg, var(--coral), var(--peach))' }}>
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="flex items-center gap-2 mb-0.5">
-                <span className="material-symbols-rounded text-white/70 text-sm">psychology</span>
-                <span className="text-xs font-black uppercase tracking-widest text-white/70">Session Complete</span>
-              </div>
-              <h3 className="text-xl font-black text-white" style={{ fontFamily: 'Manrope, sans-serif' }}>
-                How'd it go?
-              </h3>
-              {activeBlockTitle && (
-                <p className="text-white/70 text-xs mt-0.5">{activeBlockTitle}</p>
-              )}
-            </div>
-            <button onClick={onClose} className="w-8 h-8 rounded-full flex items-center justify-center transition-all" style={{ background: 'rgba(255,255,255,0.15)' }}>
-              <span className="material-symbols-rounded text-white text-base">close</span>
-            </button>
+        <div className="px-6 pt-6 pb-4 flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-[13px] font-semibold mb-0.5" style={{ color: 'var(--ink-3)' }}>
+              Session finished{sessionMeta?.durationMins ? `, ${sessionMeta.durationMins} min` : ''}
+            </p>
+            <h3 className="text-[22px] font-bold" style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)', letterSpacing: '-0.02em' }}>
+              How did it go?
+            </h3>
+            {activeBlockTitle && (
+              <p className="text-[13px] mt-0.5 truncate" style={{ color: 'var(--ink-3)' }}>{activeBlockTitle}</p>
+            )}
           </div>
+          <button onClick={onClose} aria-label="Close" className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'var(--canvas)', color: 'var(--ink-2)' }}>
+            <span className="material-symbols-rounded" style={{ fontSize: 18 }}>close</span>
+          </button>
         </div>
 
         {/* Body */}
@@ -112,7 +109,7 @@ export default function PostSessionModal({ user, sessionMeta, onClose }) {
 
           {/* Focus quality */}
           <div>
-            <label className="block text-xs font-black uppercase tracking-widest mb-3" style={{ color: 'var(--ink-3)' }}>
+            <label className="block text-[13px] font-semibold mb-2.5" style={{ color: 'var(--ink-2)' }}>
               How focused did you feel?
             </label>
             <div className="flex gap-2">
@@ -120,39 +117,39 @@ export default function PostSessionModal({ user, sessionMeta, onClose }) {
                 <button
                   key={n}
                   onClick={() => setFeltScore(n)}
-                  className="flex-1 py-2.5 rounded-xl font-black text-sm transition-all"
+                  className="flex-1 py-2.5 rounded-xl font-bold text-[15px] tabular-nums transition-all"
+                  aria-label={`${n} of 5`}
+                  aria-pressed={feltScore === n}
                   style={
-                    feltScore >= n
-                      ? { background: 'rgba(255,155,115,0.16)', color: 'var(--coral-deep)', border: '1.5px solid var(--coral)' }
+                    feltScore === n
+                      ? { background: 'var(--ink)', color: '#fff', border: '1.5px solid var(--ink)' }
                       : { background: 'var(--canvas)', color: 'var(--ink-4)', border: '1.5px solid transparent' }
                   }
                 >
-                  {['😔', '😐', '🙂', '😊', '🔥'][n - 1]}
+                  {n}
                 </button>
               ))}
             </div>
-            <div className="flex justify-between mt-1 px-1">
-              <span className="text-[10px]" style={{ color: 'rgba(255,255,255,0.2)' }}>Distracted</span>
-              <span className="text-[10px]" style={{ color: 'rgba(255,255,255,0.2)' }}>Peak flow</span>
+            <div className="flex justify-between mt-1.5 px-1">
+              <span className="text-[12px]" style={{ color: 'var(--ink-3)' }}>Scattered</span>
+              <span className="text-[12px]" style={{ color: 'var(--ink-3)' }}>Locked in</span>
             </div>
           </div>
 
           {/* Distracted? */}
           <div>
-            <label className="block text-xs font-black uppercase tracking-widest mb-3" style={{ color: 'var(--ink-3)' }}>
+            <label className="block text-[13px] font-semibold mb-2.5" style={{ color: 'var(--ink-2)' }}>
               Did you get distracted?
             </label>
             <div className="flex gap-2">
-              {[{ v: false, label: 'No — solid focus' }, { v: true, label: 'Yes' }].map(({ v, label }) => (
+              {[{ v: false, label: 'No' }, { v: true, label: 'Yes' }].map(({ v, label }) => (
                 <button
                   key={String(v)}
                   onClick={() => setGotDistracted(v)}
                   className="flex-1 py-2.5 rounded-xl font-bold text-sm transition-all"
                   style={
                     gotDistracted === v
-                      ? (v
-                          ? { background: 'rgba(155,143,224,0.15)', color: 'var(--lav-deep)', border: '1.5px solid var(--lav-deep)' }
-                          : { background: 'rgba(90,168,230,0.15)', color: 'var(--sky-deep)', border: '1.5px solid var(--sky-deep)' })
+                      ? { background: 'var(--ink)', color: '#fff', border: '1.5px solid var(--ink)' }
                       : { background: 'var(--canvas)', color: 'var(--ink-3)', border: '1.5px solid transparent' }
                   }
                 >
@@ -176,18 +173,18 @@ export default function PostSessionModal({ user, sessionMeta, onClose }) {
 
           {/* Task completed? */}
           <div>
-            <label className="block text-xs font-black uppercase tracking-widest mb-3" style={{ color: 'var(--ink-3)' }}>
+            <label className="block text-[13px] font-semibold mb-2.5" style={{ color: 'var(--ink-2)' }}>
               Did you complete the task?
             </label>
             <div className="flex gap-2">
-              {[{ v: 'yes', label: '✓ Yes' }, { v: 'partial', label: '◑ Partial' }, { v: 'no', label: '✗ No' }].map(({ v, label }) => (
+              {[{ v: 'yes', label: 'Yes' }, { v: 'partial', label: 'Partly' }, { v: 'no', label: 'No' }].map(({ v, label }) => (
                 <button
                   key={v}
                   onClick={() => setTaskCompleted(v)}
                   className="flex-1 py-2.5 rounded-xl font-bold text-sm transition-all"
                   style={
                     taskCompleted === v
-                      ? { background: 'rgba(255,155,115,0.16)', color: 'var(--coral-deep)', border: '1.5px solid var(--coral)' }
+                      ? { background: 'var(--ink)', color: '#fff', border: '1.5px solid var(--ink)' }
                       : { background: 'var(--canvas)', color: 'var(--ink-3)', border: '1.5px solid transparent' }
                   }
                 >
@@ -199,18 +196,18 @@ export default function PostSessionModal({ user, sessionMeta, onClose }) {
 
           {/* Would repeat? */}
           <div>
-            <label className="block text-xs font-black uppercase tracking-widest mb-3" style={{ color: 'var(--ink-3)' }}>
+            <label className="block text-[13px] font-semibold mb-2.5" style={{ color: 'var(--ink-2)' }}>
               Would you repeat this block?
             </label>
             <div className="flex gap-2">
-              {[{ v: true, label: '👍 Yes' }, { v: false, label: '👎 No' }].map(({ v, label }) => (
+              {[{ v: true, label: 'Yes' }, { v: false, label: 'No' }].map(({ v, label }) => (
                 <button
                   key={String(v)}
                   onClick={() => setWouldRepeat(v)}
                   className="flex-1 py-2.5 rounded-xl font-bold text-sm transition-all"
                   style={
                     wouldRepeat === v
-                      ? { background: 'rgba(255,155,115,0.16)', color: 'var(--coral-deep)', border: '1.5px solid var(--coral)' }
+                      ? { background: 'var(--ink)', color: '#fff', border: '1.5px solid var(--ink)' }
                       : { background: 'var(--canvas)', color: 'var(--ink-3)', border: '1.5px solid transparent' }
                   }
                 >
@@ -222,7 +219,7 @@ export default function PostSessionModal({ user, sessionMeta, onClose }) {
 
           {/* Focus type */}
           <div>
-            <label className="block text-xs font-black uppercase tracking-widest mb-2" style={{ color: 'var(--ink-3)' }}>
+            <label className="block text-[13px] font-semibold mb-2" style={{ color: 'var(--ink-2)' }}>
               Focus type
             </label>
             <select
@@ -238,11 +235,11 @@ export default function PostSessionModal({ user, sessionMeta, onClose }) {
           {/* Company / space — used by xCompass to attribute this time */}
           {spaces.length > 0 && (
             <div>
-              <label className="flex items-center gap-1.5 text-xs font-black uppercase tracking-widest mb-2" style={{ color: 'var(--ink-3)' }}>
+              <label className="flex items-center gap-1.5 text-[13px] font-semibold mb-2" style={{ color: 'var(--ink-2)' }}>
                 Company
                 {spaceSuggested && (
-                  <span className="normal-case font-semibold tracking-normal" style={{ color: 'var(--coral-deep)' }}>
-                    · from linked task
+                  <span className="font-normal" style={{ color: 'var(--ink-3)' }}>
+                    from the linked task
                   </span>
                 )}
               </label>
@@ -264,13 +261,13 @@ export default function PostSessionModal({ user, sessionMeta, onClose }) {
 
           {/* Notes */}
           <div>
-            <label className="block text-xs font-black uppercase tracking-widest mb-2" style={{ color: 'var(--ink-3)' }}>
-              Notes (optional)
+            <label className="block text-[13px] font-semibold mb-2" style={{ color: 'var(--ink-2)' }}>
+              Notes
             </label>
             <textarea
               value={notes}
               onChange={e => setNotes(e.target.value)}
-              placeholder="Key wins, blockers, next steps…"
+              placeholder="Wins, blockers, what is next"
               rows={3}
               className="w-full rounded-xl px-4 py-3 text-sm resize-none"
               style={{ background: 'var(--canvas)', color: 'var(--ink)', border: '1px solid var(--line-2)' }}
@@ -283,12 +280,12 @@ export default function PostSessionModal({ user, sessionMeta, onClose }) {
           <button
             onClick={handleSave}
             disabled={saving || feltScore === 0}
-            className="flex-1 py-3 rounded-xl font-bold text-sm text-white flex items-center justify-center gap-2 transition-all disabled:opacity-40"
-            style={{ background: 'linear-gradient(150deg, var(--coral), var(--coral-deep))', boxShadow: 'var(--shadow-coral)' }}
+            className="flex-1 py-3 rounded-xl font-bold text-[15px] text-white flex items-center justify-center gap-2 transition-all disabled:opacity-40"
+            style={{ background: 'var(--coral)', boxShadow: 'var(--shadow-coral)' }}
           >
             {saving
               ? <div className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
-              : <><span className="material-symbols-rounded text-base">save</span> Save Session</>
+              : <>Save session</>
             }
           </button>
           <button

@@ -196,7 +196,7 @@ export default function BlocksPage({ user }) {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 sm:px-7 py-4 flex-shrink-0" style={{ background: 'rgba(255,255,255,0.6)', backdropFilter: 'blur(12px)', borderBottom: '1px solid var(--line)' }}>
           <div className="min-w-0 flex items-center gap-2">
             <div className="min-w-0">
-              <h2 className="font-extrabold" style={{ fontFamily: 'Manrope, sans-serif', fontSize: 18, color: 'var(--ink)' }}>Time Blocks</h2>
+              <h2 className="font-extrabold" style={{ fontFamily: 'var(--font-display)', fontSize: 18, color: 'var(--ink)' }}>Time Blocks</h2>
               <div className="flex items-center gap-2 mt-0.5">
                 <p className="text-xs" style={{ color: 'var(--ink-3)' }}>{rangeLabel}</p>
                 {clashCount > 0 && (
@@ -224,7 +224,7 @@ export default function BlocksPage({ user }) {
               {[{ label: 'Day', val: 'day' }, { label: 'Week', val: 'week' }].map(({ label, val }) => (
                 <button key={val} onClick={() => setViewMode(val)}
                   className="px-3 py-1.5 rounded-lg text-xs font-bold transition-all"
-                  style={viewMode === val ? { background: 'linear-gradient(150deg, var(--coral), var(--peach))', color: '#fff' } : { color: 'var(--ink-3)' }}
+                  style={viewMode === val ? { background: 'var(--surface)', color: 'var(--ink)', boxShadow: 'var(--shadow-sm)' } : { color: 'var(--ink-3)' }}
                 >
                   {label}
                 </button>
@@ -247,7 +247,7 @@ export default function BlocksPage({ user }) {
             <button
               onClick={() => setPlannerOpen(true)}
               className="flex items-center gap-1.5 px-3 py-2 rounded-xl font-bold text-sm transition-all active:scale-95 flex-shrink-0"
-              style={{ background: 'var(--surface)', color: 'var(--lav-deep)', boxShadow: 'var(--shadow-sm)' }}
+              style={{ background: 'var(--surface)', color: 'var(--ink)', boxShadow: 'var(--shadow-sm)' }}
               title="Suggest a schedule from your open tasks"
             >
               <span className="material-symbols-rounded" style={{ fontSize: 16 }}>auto_awesome</span>
@@ -266,7 +266,7 @@ export default function BlocksPage({ user }) {
             <button
               onClick={() => { setFormBlock({}); setFormOpen(true) }}
               className="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl font-bold text-sm text-white transition-all active:scale-95 flex-shrink-0"
-              style={{ background: 'linear-gradient(150deg, var(--coral), var(--coral-deep))', boxShadow: 'var(--shadow-coral)' }}
+              style={{ background: 'var(--coral)', boxShadow: 'var(--shadow-coral)' }}
             >
               <span className="material-symbols-rounded" style={{ fontSize: 16 }}>add</span>
               <span className="hidden sm:inline">New Block</span>

@@ -66,7 +66,7 @@ export default function EditSessionModal({ user, session, onClose, onSaved, onDe
         style={{ background: 'var(--surface)', boxShadow: 'var(--shadow)' }}
         onClick={e => e.stopPropagation()}
       >
-        <p className="text-base font-extrabold" style={{ fontFamily: 'Manrope, sans-serif', color: 'var(--ink)' }}>
+        <p className="text-base font-extrabold" style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}>
           Edit session
         </p>
         <p className="text-[11px] mt-0.5" style={{ color: 'var(--ink-3)' }}>
@@ -139,7 +139,7 @@ export default function EditSessionModal({ user, session, onClose, onSaved, onDe
             onClick={handleSave}
             disabled={!valid || saving}
             className="text-[12px] font-extrabold px-4 py-2 rounded-xl text-white"
-            style={{ background: valid ? 'linear-gradient(150deg, var(--coral), var(--coral-deep))' : 'var(--ink-4)' }}
+            style={{ background: valid ? 'var(--coral)' : 'var(--ink-4)' }}
           >
             {saving ? 'Saving…' : 'Save'}
           </button>

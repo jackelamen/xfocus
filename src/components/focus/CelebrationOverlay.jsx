@@ -90,11 +90,11 @@ export default function CelebrationOverlay({ reward, onDone }) {
         </div>
 
         <p className="text-[11px] font-black uppercase tracking-[0.2em] text-orange-400/80">
-          {levelUp ? 'Level Up' : 'Session Complete'}
+          {levelUp ? 'Level up' : 'Session saved'}
         </p>
 
         <div className="my-2 flex items-baseline justify-center gap-1.5">
-          <span className="text-5xl font-black tabular-nums text-white" style={{ fontFamily: 'Manrope, sans-serif' }}>
+          <span className="text-5xl font-black tabular-nums text-white" style={{ fontFamily: 'var(--font-display)' }}>
             +{shownXp}
           </span>
           <span className="text-sm font-black text-orange-400">XP</span>
@@ -137,7 +137,7 @@ export default function CelebrationOverlay({ reward, onDone }) {
             style={{ background: 'rgba(249,115,22,0.12)', border: '1px solid rgba(249,115,22,0.25)' }}
           >
             <span className="material-symbols-rounded text-orange-400" style={{ fontSize: 16 }}>local_fire_department</span>
-            <span className="text-xs font-black text-orange-300">{newStreak}-day streak!</span>
+            <span className="text-xs font-black text-orange-300">{newStreak} day streak</span>
           </div>
         )}
 

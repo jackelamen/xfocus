@@ -11,7 +11,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/*.png', '*.svg'],
       manifest: {
-        name: 'xFocus — The EDGEx Focus',
+        name: 'xFocus by The EDGEx',
         short_name: 'xFocus',
         description: 'Deep work timer and time blocking for The EDGEx',
         theme_color: '#f4f7fc',

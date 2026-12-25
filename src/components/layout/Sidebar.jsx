@@ -30,7 +30,7 @@ export default function Sidebar() {
       style={{ width: 66, background: 'rgba(255,255,255,0.55)', backdropFilter: 'blur(12px)', borderRight: '1px solid var(--line)' }}
     >
       {/* Logo */}
-      <div className="mb-4" style={{ filter: 'drop-shadow(0 6px 14px rgba(255,126,77,0.35))' }}>
+      <div className="mb-4">
         <Logo size={38} variant="solid" />
       </div>
 
@@ -57,9 +57,9 @@ export default function Sidebar() {
       <div
         title={`${lvl.title} · Level ${lvl.level}`}
         className="relative w-10 h-10 rounded-[13px] flex items-center justify-center cursor-default mb-1"
-        style={{ background: 'var(--surface)', boxShadow: 'var(--shadow-sm)' }}
+        style={{ background: 'var(--surface)', border: '1px solid var(--line)' }}
       >
-        <span className="text-xs font-extrabold leading-none" style={{ color: 'var(--coral-deep)' }}>{lvl.level}</span>
+        <span className="text-xs font-extrabold leading-none" style={{ color: 'var(--ink)' }}>{lvl.level}</span>
         <svg className="absolute inset-0" width="40" height="40" viewBox="0 0 40 40">
           <circle cx="20" cy="20" r="17" fill="none" stroke="var(--coral)" strokeWidth="2.5" strokeLinecap="round"
             strokeDasharray={2 * Math.PI * 17}
@@ -73,7 +73,7 @@ export default function Sidebar() {
         <div
           title={`${streak}-day deep work streak`}
           className="w-10 h-10 rounded-[13px] flex flex-col items-center justify-center cursor-default"
-          style={{ background: 'rgba(255,155,115,0.14)', color: 'var(--coral-deep)' }}
+          style={{ background: 'var(--canvas)', color: 'var(--ink-2)' }}
         >
           <span className="text-[9px] font-extrabold leading-none">{streak}</span>
           <span className="material-symbols-rounded" style={{ fontSize: 12 }}>local_fire_department</span>

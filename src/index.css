@@ -1,27 +1,37 @@
 @import "tailwindcss";
 
-/* ── xFocus calm palette (light; dark mode added later) ──────────── */
+/* ── xFocus palette ─────────────────────────────────────────────────
+   One emotion: unhurried concentration. Colour roles:
+     neutral  canvas / surface / ink scale   structure, type, breathing room
+     accent   coral                          the action and the progress, nowhere else
+   Lavender and sky are retired as UI colours; their old tokens now point at
+   neutrals so nothing outside the timer scenes competes with coral. */
 :root {
-  --canvas:#f4f7fc;          /* cool white */
+  --canvas:#f5f6f8;
   --surface:#ffffff;
-  --ink:#2b2f44;             /* soft deep slate, not black */
-  --ink-2:#6a7088;
-  --ink-3:#9aa0b6;
-  --ink-4:#c2c7d8;
+  --ink:#1c1f33;
+  --ink-2:#555b72;
+  --ink-3:#848a9f;
+  --ink-4:#b9bdcb;
 
-  --sky:#a9d4f5;
-  --sky-deep:#5aa8e6;
-  --lav:#cfc6f3;
-  --lav-deep:#9b8fe0;
-  --peach:#ffb894;           /* slightly more saturated peach */
-  --coral:#ff7e4d;           /* accent — more vivid, still not neon */
-  --coral-deep:#ed5f2c;
+  --coral:#ff6a3d;
+  --coral-deep:#e2491a;      /* text-safe on white (4.6:1) */
+  --peach:#ffb18f;
 
-  --line:rgba(43,47,68,0.07);
-  --line-2:rgba(43,47,68,0.12);
-  --shadow:0 10px 30px rgba(91,110,160,0.14);
-  --shadow-sm:0 4px 14px rgba(91,110,160,0.10);
-  --shadow-coral:0 10px 22px rgba(244,122,77,0.40);
+  /* retired hues, kept as aliases so older components fall back to neutrals */
+  --sky:#dfe2ea;
+  --sky-deep:#3d4358;
+  --lav:#dfe2ea;
+  --lav-deep:#555b72;
+
+  --line:rgba(28,31,51,0.08);
+  --line-2:rgba(28,31,51,0.14);
+  --shadow:0 1px 2px rgba(28,31,51,0.05), 0 10px 28px rgba(28,31,51,0.07);
+  --shadow-sm:0 1px 2px rgba(28,31,51,0.05), 0 3px 10px rgba(28,31,51,0.05);
+  --shadow-coral:0 1px 2px rgba(180,50,10,0.25), 0 6px 14px rgba(255,106,61,0.22);
+
+  --font-body:'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display:'Bricolage Grotesque', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -33,19 +43,21 @@ html, body, #root {
 }
 
 body {
-  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-body);
   background: var(--canvas);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
 }
 
-/* Soft pastel gradient canvas — sky top-right, lavender top-left, peach bottom */
-.xf-canvas {
-  background:
-    radial-gradient(120% 60% at 12% 0%, rgba(207,198,243,0.50) 0%, rgba(207,198,243,0) 55%),
-    radial-gradient(120% 55% at 100% 6%, rgba(169,212,245,0.50) 0%, rgba(169,212,245,0) 50%),
-    radial-gradient(130% 45% at 50% 100%, rgba(255,201,168,0.38) 0%, rgba(255,201,168,0) 55%),
-    var(--canvas);
+/* Flat canvas. The only color on the page is the accent and the timer. */
+.xf-canvas { background: var(--canvas); }
+
+.xf-display { font-family: var(--font-display); letter-spacing: -0.02em; }
+
+button { cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
 }
 
 .timer-ring {

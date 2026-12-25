@@ -23,11 +23,11 @@ export default function Login() {
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="flex flex-col items-center mb-10">
-          <div className="mb-4" style={{ filter: 'drop-shadow(0 10px 22px rgba(255,126,77,0.4))' }}>
+          <div className="mb-4">
             <Logo size={64} variant="solid" />
           </div>
-          <h1 className="text-2xl font-extrabold" style={{ fontFamily: 'Manrope, sans-serif', color: 'var(--ink)' }}>xFocus</h1>
-          <p className="text-sm mt-1" style={{ color: 'var(--ink-3)' }}>Deep work, by design.</p>
+          <h1 className="text-2xl font-extrabold" style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}>xFocus</h1>
+          <p className="text-sm mt-1" style={{ color: 'var(--ink-3)' }}>Sign in with your Pulse account</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-3">
@@ -53,22 +53,19 @@ export default function Login() {
             type="submit"
             disabled={loading}
             className="w-full py-3.5 rounded-2xl font-bold text-sm text-white flex items-center justify-center gap-2 transition-all disabled:opacity-50"
-            style={{ background: 'linear-gradient(150deg, var(--coral), var(--coral-deep))', boxShadow: 'var(--shadow-coral)' }}
+            style={{ background: 'var(--coral)', boxShadow: 'var(--shadow-coral)' }}
           >
             {loading ? (
               <div className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
             ) : (
               <>
                 <span className="material-symbols-rounded" style={{ fontSize: 18 }}>login</span>
-                Sign In
+                Sign in
               </>
             )}
           </button>
         </form>
 
-        <p className="text-center text-xs mt-6" style={{ color: 'var(--ink-4)' }}>
-          Sign in with your Pulse account
-        </p>
       </div>
     </div>
   )

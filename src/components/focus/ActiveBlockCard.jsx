@@ -40,11 +40,11 @@ export default function ActiveBlockCard({ wrapClass = '' }) {
   return (
     <div
       className={`rounded-[18px] p-[13px] flex items-center gap-3 w-full ${wrapClass}`}
-      style={{ background: 'linear-gradient(120deg, rgba(169,212,245,0.32), rgba(207,198,243,0.28))' }}
+      style={{ background: 'var(--surface)', border: '1px solid var(--line)' }}
     >
       <div
         className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
-        style={{ background: 'var(--surface)', boxShadow: 'var(--shadow-sm)', color: 'var(--sky-deep)' }}
+        style={{ background: 'var(--canvas)', color: 'var(--ink-2)' }}
       >
         <span className="material-symbols-rounded" style={{ fontSize: 19 }}>calendar_view_day</span>
       </div>
@@ -61,7 +61,7 @@ export default function ActiveBlockCard({ wrapClass = '' }) {
       <button
         onClick={focusNow}
         className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 transition-all active:scale-95"
-        style={{ background: 'linear-gradient(150deg, var(--coral), var(--peach))', color: '#fff', boxShadow: '0 6px 14px rgba(255,155,115,0.45)' }}
+        style={{ background: 'var(--coral)', color: '#fff', boxShadow: 'var(--shadow-coral)' }}
         title="Focus on this block"
       >
         <span className="material-symbols-rounded" style={{ fontSize: 21 }}>play_arrow</span>

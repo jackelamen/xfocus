@@ -18,7 +18,7 @@ export default function MomentumCard() {
   return (
     <div
       className="rounded-[22px] px-[18px] py-4 flex items-center gap-4"
-      style={{ background: 'var(--surface)', boxShadow: 'var(--shadow-sm)' }}
+      style={{ background: 'var(--surface)', border: '1px solid var(--line)' }}
     >
       {/* Daily goal ring */}
       <div className="relative flex-shrink-0" style={{ width: 52, height: 52 }}>
@@ -43,26 +43,26 @@ export default function MomentumCard() {
       {/* Level + XP */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between mb-[7px]">
-          <span className="text-sm font-extrabold truncate" style={{ fontFamily: 'Manrope, sans-serif', color: 'var(--ink)' }}>
+          <span className="text-sm font-extrabold truncate" style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}>
             {lvl.title}
           </span>
-          <span className="text-[11px] font-extrabold flex-shrink-0" style={{ color: 'var(--coral-deep)' }}>
-            LVL {lvl.level}
+          <span className="text-[12px] font-semibold flex-shrink-0" style={{ color: 'var(--ink-3)' }}>
+            Level {lvl.level}
           </span>
         </div>
 
         <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--canvas)' }}>
           <div
             className="h-full rounded-full"
-            style={{ width: `${Math.round(lvl.progress * 100)}%`, background: 'linear-gradient(90deg, var(--lav-deep), var(--sky-deep))', transition: 'width 0.8s ease' }}
+            style={{ width: `${Math.round(lvl.progress * 100)}%`, background: 'var(--ink)', transition: 'width 0.8s ease' }}
           />
         </div>
 
         <p className="text-[11px] mt-[7px]" style={{ color: 'var(--ink-3)' }}>
           {goalMet
-            ? `${formatMinutes(todayMins)} today · goal met`
+            ? `${formatMinutes(todayMins)} today, goal met`
             : `${formatMinutes(todayMins)} of ${formatMinutes(DAILY_GOAL_MINS)} today`}
-          {!lvl.isMax && ` · ${lvl.xpToNext} XP to ${lvl.nextTitle}`}
+          {!lvl.isMax && `. ${lvl.xpToNext} XP to ${lvl.nextTitle}`}
         </p>
       </div>
     </div>

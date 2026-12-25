@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useTimerStore } from '../../store/timerStore.js'
 import { useFocusStore } from '../../store/focusStore.js'
-import { formatTime, startAmbient } from '../../lib/utils.js'
+import { startAmbient } from '../../lib/utils.js'
+import { deriveTimerView } from '../../lib/timerView.js'
 import TimerFace from '../timer/TimerFace.jsx'
 import { TIMER_STYLES, STYLE_STORAGE_KEY } from '../../lib/timerStyles.js'
 import TimerStyleGrid from '../timer/TimerStyleGrid.jsx'
@@ -70,14 +71,7 @@ export default function ImmersiveMode({ onExit, onComplete }) {
   }, [settingsOpen])
   const activeStyleLabel = TIMER_STYLES.find(t => t.id === tStyle)?.label || 'Timer style'
 
-  const plannedSecs = mode === 'flow' ? 0 : plannedMins * 60
-  const remaining = Math.max(0, plannedSecs - elapsedSecs)
-  const overtimeSecs = Math.max(0, elapsedSecs - plannedSecs)
-  const progress = mode === 'flow' ? 0 : plannedSecs > 0 ? Math.min(1, elapsedSecs / plannedSecs) : 0
-  const idle = !running && elapsedSecs === 0
-  const display = mode === 'flow'
-    ? formatTime(elapsedSecs)
-    : overtime ? `+${formatTime(overtimeSecs)}` : formatTime(remaining)
+  const { display, progress, idle, stateLabel } = deriveTimerView({ mode, plannedMins, elapsedSecs, running, overtime })
 
   // Manage ambient audio lifecycle
   useEffect(() => {
@@ -130,7 +124,7 @@ export default function ImmersiveMode({ onExit, onComplete }) {
           progress={progress}
           running={running}
           overtime={overtime}
-          stateLabel={overtime ? 'still going' : running ? 'focus' : idle ? 'ready' : 'paused'}
+          stateLabel={stateLabel}
           theme="dark"
           size={zenSize}
           fill={bigFace}
@@ -145,19 +139,19 @@ export default function ImmersiveMode({ onExit, onComplete }) {
           <button
             onClick={() => (running ? pause() : start(onComplete))}
             className="flex items-center gap-2 px-7 py-3 rounded-2xl font-bold text-sm text-white active:scale-95"
-            style={{ background: running ? 'rgba(255,255,255,0.08)' : 'linear-gradient(135deg, #ff7e4d, #ed5f2c)' }}
+            style={{ background: running ? 'rgba(255,255,255,0.08)' : '#ff6a3d' }}
           >
             <span className="material-symbols-rounded" style={{ fontSize: 20 }}>{running ? 'pause' : 'play_arrow'}</span>
-            {running ? 'Pause' : idle ? 'Begin' : 'Resume'}
+            {running ? 'Pause' : idle ? 'Start' : 'Resume'}
           </button>
           {!idle && (
             <button
               onClick={() => stop(onComplete)}
               className="flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-sm text-white active:scale-95"
-              style={{ background: 'linear-gradient(135deg, #ff7e4d, #ed5f2c)' }}
+              style={{ background: '#ff6a3d' }}
             >
               <span className="material-symbols-rounded" style={{ fontSize: 20 }}>stop</span>
-              Stop
+              Finish
             </button>
           )}
           <button
@@ -214,7 +208,7 @@ export default function ImmersiveMode({ onExit, onComplete }) {
           progress={progress}
           running={running}
           overtime={overtime}
-          stateLabel={overtime ? 'still going' : running ? 'focus' : idle ? 'ready' : 'paused'}
+          stateLabel={stateLabel}
           theme="dark"
           size={320}
         />
@@ -252,19 +246,19 @@ export default function ImmersiveMode({ onExit, onComplete }) {
         <button
           onClick={() => (running ? pause() : start(onComplete))}
           className="flex items-center gap-2 px-8 py-3.5 rounded-2xl font-bold text-sm text-white transition-all active:scale-95"
-          style={{ background: running ? 'rgba(255,255,255,0.08)' : 'linear-gradient(135deg, #ff7e4d, #ed5f2c)' }}
+          style={{ background: running ? 'rgba(255,255,255,0.08)' : '#ff6a3d' }}
         >
           <span className="material-symbols-rounded" style={{ fontSize: 20 }}>{running ? 'pause' : 'play_arrow'}</span>
-          {running ? 'Pause' : idle ? 'Begin' : 'Resume'}
+          {running ? 'Pause' : idle ? 'Start' : 'Resume'}
         </button>
         {!idle && (
           <button
             onClick={() => stop(onComplete)}
             className="flex items-center gap-2 px-6 py-3.5 rounded-2xl font-bold text-sm text-white transition-all active:scale-95"
-            style={{ background: 'linear-gradient(135deg, #ff7e4d, #ed5f2c)' }}
+            style={{ background: '#ff6a3d' }}
           >
             <span className="material-symbols-rounded" style={{ fontSize: 20 }}>stop</span>
-            Stop
+            Finish
           </button>
         )}
         {running && mode !== 'flow' && (

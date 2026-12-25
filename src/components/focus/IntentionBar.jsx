@@ -19,16 +19,13 @@ export default function IntentionBar({ user }) {
   }
 
   const eyebrow = (
-    <div className="flex items-center gap-1.5 mb-2">
-      <span className="material-symbols-rounded" style={{ fontSize: 15, color: 'var(--coral-deep)' }}>wb_sunny</span>
-      <span className="text-[11px] font-extrabold uppercase tracking-[0.16em]" style={{ color: 'var(--coral-deep)' }}>
-        Today I will
-      </span>
-    </div>
+    <p className="mb-1.5 text-[13px] font-semibold" style={{ color: 'var(--ink-3)' }}>
+      Today I will
+    </p>
   )
 
   const headlineStyle = {
-    fontFamily: 'Manrope, sans-serif', fontWeight: 800, fontSize: 24,
+    fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 26,
     lineHeight: 1.28, letterSpacing: '-0.015em', color: 'var(--ink)',
   }
 
@@ -42,7 +39,7 @@ export default function IntentionBar({ user }) {
           value={draft}
           onChange={e => setDraft(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter') save(); if (e.key === 'Escape') setEditing(false) }}
-          placeholder="set your intention…"
+          placeholder="Finish the one thing that matters"
           className="w-full bg-transparent outline-none"
           style={{ ...headlineStyle, borderBottom: '2px solid var(--coral)', paddingBottom: 4 }}
         />
@@ -61,7 +58,7 @@ export default function IntentionBar({ user }) {
         <h1 style={headlineStyle}>{intention.text}</h1>
         <span className="inline-flex items-center gap-1.5 mt-2 text-[13px]" style={{ color: 'var(--ink-3)' }}>
           <span className="material-symbols-rounded" style={{ fontSize: 14 }}>edit</span>
-          edit intention
+          Edit
         </span>
       </button>
     )
@@ -70,7 +67,7 @@ export default function IntentionBar({ user }) {
   return (
     <button onClick={() => setEditing(true)} className="text-left w-full">
       {eyebrow}
-      <h1 style={{ ...headlineStyle, color: 'var(--ink-4)' }}>Set today's intention…</h1>
+      <h1 style={{ ...headlineStyle, color: 'var(--ink-4)' }}>Name the one thing you will finish</h1>
     </button>
   )
 }
