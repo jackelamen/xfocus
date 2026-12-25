@@ -47,6 +47,8 @@ export const useTimerStore = create((set, get) => ({
   intervalId: null,
   warningFired: false,
   sessionStartedAt: null,
+  segmentStart: null,        // ms timestamp the current run segment began
+  baseSecs: 0,               // exact (fractional) seconds banked before it
 
   // Focus context
   activeBlockId: null,
@@ -109,11 +111,13 @@ export const useTimerStore = create((set, get) => ({
     // Ask once, from a user gesture, so completion can reach a background tab.
     try { if (typeof Notification !== 'undefined' && Notification.permission === 'default') Notification.requestPermission() } catch (_) { /* ignore */ }
     const startedAt = get().sessionStartedAt || new Date().toISOString()
-    const baseElapsed = get().elapsedSecs
+    // Resume from the exact fraction so repeated pauses don't shave off seconds.
+    const { elapsedSecs, baseSecs } = get()
+    const baseElapsed = Math.floor(baseSecs) === elapsedSecs ? baseSecs : elapsedSecs
     const segmentStart = Date.now()
     const id = setInterval(() => {
       const { mode, plannedMins, strict, warningFired, overtime } = get()
-      const next = baseElapsed + Math.floor((Date.now() - segmentStart) / 1000)
+      const next = Math.floor(baseElapsed + (Date.now() - segmentStart) / 1000)
       if (next === get().elapsedSecs) return
       const plannedSecs = mode === 'flow' ? 0 : plannedMins * 60
 
@@ -144,14 +148,15 @@ export const useTimerStore = create((set, get) => ({
       }
 
       set({ elapsedSecs: next })
-    }, 500)
-    set({ running: true, intervalId: id, sessionStartedAt: startedAt })
+    }, 200)
+    set({ running: true, intervalId: id, sessionStartedAt: startedAt, segmentStart, baseSecs: baseElapsed })
   },
 
   pause() {
     const { intervalId } = get()
     if (intervalId) clearInterval(intervalId)
-    set({ running: false, intervalId: null })
+    const exact = exactElapsed()
+    set({ running: false, intervalId: null, baseSecs: exact, elapsedSecs: Math.floor(exact), segmentStart: null })
   },
 
   // Stop = finish the session (flow stop, or manual stop in any mode).
@@ -167,7 +172,7 @@ export const useTimerStore = create((set, get) => ({
   reset() {
     const { intervalId } = get()
     if (intervalId) clearInterval(intervalId)
-    set({ running: false, intervalId: null, elapsedSecs: 0, overtime: false, warningFired: false, sessionStartedAt: null })
+    set({ running: false, intervalId: null, elapsedSecs: 0, baseSecs: 0, segmentStart: null, overtime: false, warningFired: false, sessionStartedAt: null })
   },
 
   // Extend the planned length (countdown modes) — pushes the finish line out.
@@ -177,6 +182,14 @@ export const useTimerStore = create((set, get) => ({
     set(s => ({ plannedMins: s.plannedMins + mins, overtime: false }))
   },
 }))
+
+// Elapsed seconds with the fraction, for animation. `elapsedSecs` stays the
+// whole-second value everything else reads.
+export function exactElapsed() {
+  const { running, segmentStart, baseSecs, elapsedSecs } = useTimerStore.getState()
+  if (!running || !segmentStart) return Math.floor(baseSecs) === elapsedSecs ? baseSecs : elapsedSecs
+  return baseSecs + (Date.now() - segmentStart) / 1000
+}
 
 // Restore after a reload, then keep the snapshot in sync.
 const restored = loadSnapshot()

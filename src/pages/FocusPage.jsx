@@ -11,11 +11,13 @@ import EditSessionModal from '../components/session/EditSessionModal.jsx'
 import { useFocusStore } from '../store/focusStore.js'
 import { useTimerStore } from '../store/timerStore.js'
 import { formatMinutes } from '../lib/utils.js'
+import { useMediaQuery } from '../hooks/useMediaQuery.js'
 import { useTimerEffects } from '../hooks/useTimerEffects.js'
 
 export default function FocusPage({ user }) {
   const [sessionMeta, setSessionMeta] = useState(null)
   const [reward, setReward] = useState(null)
+  const wide = useMediaQuery('(min-width: 768px)')
   const [immersive, setImmersive] = useState(false)
   const [editingSession, setEditingSession] = useState(null)
   const sessions = useFocusStore(s => s.sessions)
@@ -85,7 +87,7 @@ export default function FocusPage({ user }) {
 
   const timerCard = (
     <div className="rounded-[28px] p-6 sm:p-8 flex flex-col items-center" style={{ background: 'var(--surface)', border: '1px solid var(--line)', boxShadow: 'var(--shadow)' }}>
-      <FocusTimer onComplete={handleTimerComplete} onFocusMode={toggleImmersive} user={user} />
+      <FocusTimer onComplete={handleTimerComplete} onFocusMode={toggleImmersive} user={user} covered={immersive} />
     </div>
   )
 
@@ -133,8 +135,9 @@ export default function FocusPage({ user }) {
         {/* Header — full width on both */}
         <div className="mb-8">{header}</div>
 
-        {/* ── Mobile / narrow: single calm column ── */}
-        <div className="flex flex-col md:hidden">
+        {/* One layout at a time: mounting both ran two timers at once. */}
+        {!wide ? (
+        <div className="flex flex-col">
           <div className="mb-6"><IntentionBar user={user} /></div>
           <div className="mb-5">{timerCard}</div>
           <ActiveBlockCard wrapClass="mb-5" />
@@ -143,11 +146,10 @@ export default function FocusPage({ user }) {
           <div className="mt-5"><DistractionLog user={user} /></div>
           {sessionsCard && <div className="mt-5">{sessionsCard}</div>}
         </div>
-
-        {/* ── Desktop: two-column dashboard ── */}
-        <div className="hidden md:grid gap-8 items-start" style={{ gridTemplateColumns: '1fr 1.05fr' }}>
+        ) : (
+        <div className="grid gap-8 items-start" style={{ gridTemplateColumns: '1fr 1.05fr' }}>
           {/* Left: timer hero (centered in its column) */}
-          <div className="flex flex-col gap-6 md:sticky md:top-0">
+          <div className="flex flex-col gap-6 sticky top-0">
             {timerCard}
           </div>
 
@@ -161,6 +163,7 @@ export default function FocusPage({ user }) {
             <DistractionLog user={user} />
           </div>
         </div>
+        )}
 
       </div>
 

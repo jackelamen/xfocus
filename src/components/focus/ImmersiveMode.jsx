@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { useTimerStore } from '../../store/timerStore.js'
+import { useTimerStore, exactElapsed } from '../../store/timerStore.js'
 import { useFocusStore } from '../../store/focusStore.js'
 import { startAmbient } from '../../lib/utils.js'
 import { deriveTimerView } from '../../lib/timerView.js'
 import TimerFace from '../timer/TimerFace.jsx'
-import { TIMER_STYLES, STYLE_STORAGE_KEY } from '../../lib/timerStyles.js'
+import { TIMER_STYLES, STYLE_STORAGE_KEY, savedStyle } from '../../lib/timerStyles.js'
 import TimerStyleGrid from '../timer/TimerStyleGrid.jsx'
 
 const SOUNDS = [
@@ -22,13 +22,7 @@ export default function ImmersiveMode({ onExit, onComplete }) {
   const [sound, setSound] = useState('off')
   const ambientRef = useRef(null)
 
-  const [tStyle, setTStyle] = useState('ring')
-  useEffect(() => {
-    try {
-      const s = localStorage.getItem(STYLE_STORAGE_KEY)
-      if (s && TIMER_STYLES.some(t => t.id === s)) setTStyle(s)
-    } catch { /* ignore */ }
-  }, [])
+  const [tStyle, setTStyle] = useState(savedStyle)
   const pickStyle = (id) => {
     setTStyle(id)
     try { localStorage.setItem(STYLE_STORAGE_KEY, id) } catch { /* ignore */ }
@@ -71,7 +65,7 @@ export default function ImmersiveMode({ onExit, onComplete }) {
   }, [settingsOpen])
   const activeStyleLabel = TIMER_STYLES.find(t => t.id === tStyle)?.label || 'Timer style'
 
-  const { display, progress, idle, stateLabel } = deriveTimerView({ mode, plannedMins, elapsedSecs, running, overtime })
+  const { display, plannedSecs, idle, stateLabel } = deriveTimerView({ mode, plannedMins, elapsedSecs, running, overtime })
 
   // Manage ambient audio lifecycle
   useEffect(() => {
@@ -121,7 +115,10 @@ export default function ImmersiveMode({ onExit, onComplete }) {
         <TimerFace
           style={tStyle}
           display={display}
-          progress={progress}
+          elapsedSecs={elapsedSecs}
+          plannedSecs={plannedSecs}
+          flow={mode === 'flow'}
+          getElapsed={exactElapsed}
           running={running}
           overtime={overtime}
           stateLabel={stateLabel}
@@ -205,12 +202,15 @@ export default function ImmersiveMode({ onExit, onComplete }) {
         <TimerFace
           style={tStyle}
           display={display}
-          progress={progress}
+          elapsedSecs={elapsedSecs}
+          plannedSecs={plannedSecs}
+          flow={mode === 'flow'}
+          getElapsed={exactElapsed}
           running={running}
           overtime={overtime}
           stateLabel={stateLabel}
           theme="dark"
-          size={320}
+          size={Math.round(Math.min(480, window.innerHeight * 0.52, window.innerWidth * 0.86))}
         />
         {activeBlockTitle && (
           <span className="text-xs text-orange-300/70 mt-2 max-w-[220px] text-center truncate">{activeBlockTitle}</span>

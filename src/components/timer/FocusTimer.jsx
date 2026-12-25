@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { useTimerStore } from '../../store/timerStore.js'
+import { useTimerStore, exactElapsed } from '../../store/timerStore.js'
 import { deriveTimerView } from '../../lib/timerView.js'
 import TaskSelector from './TaskSelector.jsx'
 import TimerFace from './TimerFace.jsx'
-import { TIMER_STYLES, STYLE_STORAGE_KEY } from '../../lib/timerStyles.js'
+import { TIMER_STYLES, STYLE_STORAGE_KEY, savedStyle } from '../../lib/timerStyles.js'
 import TimerStyleGrid from './TimerStyleGrid.jsx'
 
 const MODES = [
@@ -36,20 +36,14 @@ function useFaceSize() {
   return size
 }
 
-export default function FocusTimer({ onComplete, onFocusMode, user }) {
+export default function FocusTimer({ onComplete, onFocusMode, user, covered = false }) {
   const {
     mode, strict, plannedMins, elapsedSecs, running, overtime,
     start, pause, stop, reset, extend, setMode, setDuration, setStrict,
   } = useTimerStore()
 
   const faceSize = useFaceSize()
-  const [tStyle, setTStyle] = useState('ring')
-  useEffect(() => {
-    try {
-      const s = localStorage.getItem(STYLE_STORAGE_KEY)
-      if (s && TIMER_STYLES.some(t => t.id === s)) setTStyle(s)
-    } catch { /* ignore */ }
-  }, [])
+  const [tStyle, setTStyle] = useState(savedStyle)
   const pickStyle = (id) => {
     setTStyle(id)
     try { localStorage.setItem(STYLE_STORAGE_KEY, id) } catch { /* ignore */ }
@@ -67,7 +61,7 @@ export default function FocusTimer({ onComplete, onFocusMode, user }) {
   }, [styleOpen])
 
   const activeStyleLabel = TIMER_STYLES.find(t => t.id === tStyle)?.label || 'Ring'
-  const { display, progress, idle, stateLabel } = deriveTimerView({ mode, plannedMins, elapsedSecs, running, overtime })
+  const { display, plannedSecs, idle, stateLabel } = deriveTimerView({ mode, plannedMins, elapsedSecs, running, overtime })
   const started = !idle
   const countdown = mode !== 'flow'
 
@@ -100,16 +94,22 @@ export default function FocusTimer({ onComplete, onFocusMode, user }) {
 
       {/* The hook: the clock is the biggest thing on the screen */}
       <div aria-live="off" role="timer" aria-label={`${display} ${stateLabel}`}>
-        <TimerFace
-          style={tStyle}
-          display={display}
-          progress={progress}
-          running={running}
-          overtime={overtime}
-          stateLabel={stateLabel}
-          theme="light"
-          size={faceSize}
-        />
+        {/* Focus mode draws its own face, so this one stops while covered. */}
+        {covered ? <div style={{ width: faceSize, height: faceSize }} /> : (
+          <TimerFace
+            style={tStyle}
+            display={display}
+            elapsedSecs={elapsedSecs}
+            plannedSecs={plannedSecs}
+            flow={mode === 'flow'}
+            getElapsed={exactElapsed}
+            running={running}
+            overtime={overtime}
+            stateLabel={stateLabel}
+            theme="light"
+            size={faceSize}
+          />
+        )}
       </div>
 
       {/* Length: presets plus a field, only where a length exists to choose */}
@@ -208,8 +208,8 @@ export default function FocusTimer({ onComplete, onFocusMode, user }) {
       )}
 
       {/* Quiet settings row */}
-      <div className="flex items-center justify-center gap-1 flex-wrap text-[12px] font-medium" style={{ color: 'var(--ink-3)' }}>
-        <div className="relative" ref={styleRef}>
+      <div className="relative w-full flex items-center justify-center gap-1 flex-wrap text-[12px] font-medium" style={{ color: 'var(--ink-3)' }}>
+        <div ref={styleRef}>
           <button
             onClick={() => setStyleOpen(o => !o)}
             className="h-8 px-2.5 rounded-[10px] flex items-center gap-1.5 hover:bg-[var(--canvas)]"
@@ -223,7 +223,7 @@ export default function FocusTimer({ onComplete, onFocusMode, user }) {
             <div
               role="dialog" aria-label="Timer style"
               className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 z-30 p-3 rounded-2xl"
-              style={{ width: 'min(340px, 86vw)', background: 'var(--surface)', boxShadow: 'var(--shadow)', border: '1px solid var(--line)' }}
+              style={{ width: 'min(372px, 88vw)', background: 'var(--surface)', boxShadow: 'var(--shadow)', border: '1px solid var(--line)' }}
             >
               <p className="text-[11px] font-bold uppercase tracking-wider mb-2 px-1" style={{ color: 'var(--ink-3)' }}>Timer style</p>
               <TimerStyleGrid value={tStyle} onChange={(id) => { pickStyle(id); setStyleOpen(false) }} theme="light" />

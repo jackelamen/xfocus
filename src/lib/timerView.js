@@ -8,7 +8,6 @@ export function deriveTimerView({ mode, plannedMins, elapsedSecs, running, overt
   const remaining = Math.max(0, plannedSecs - elapsedSecs)
   const overtimeSecs = Math.max(0, elapsedSecs - plannedSecs)
   const idle = !running && elapsedSecs === 0
-  const progress = mode === 'flow' || plannedSecs === 0 ? 0 : Math.min(1, elapsedSecs / plannedSecs)
 
   const display = mode === 'flow'
     ? formatTime(elapsedSecs)
@@ -20,5 +19,5 @@ export function deriveTimerView({ mode, plannedMins, elapsedSecs, running, overt
   else if (overtime) stateLabel = 'over time'
   else stateLabel = mode === 'flow' ? 'elapsed' : 'focusing'
 
-  return { display, progress, idle, stateLabel, plannedSecs, remaining }
+  return { display, idle, stateLabel, plannedSecs, remaining }
 }
